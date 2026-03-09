@@ -69,6 +69,9 @@ type SystemSettings struct {
 
 	// 分组隔离：允许未分组 Key 调度（默认 false → 403）
 	AllowUngroupedKeyScheduling bool
+
+	// Anthropic OAuth via Vercel 默认配置
+	VercelAIGatewayAPIKey string
 }
 
 type DefaultSubscriptionSetting struct {

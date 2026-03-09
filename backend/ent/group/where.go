@@ -205,6 +205,16 @@ func DefaultMappedModel(v string) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldDefaultMappedModel, v))
 }
 
+// AnthropicOauthViaVercel applies equality check predicate on the "anthropic_oauth_via_vercel" field. It's identical to AnthropicOauthViaVercelEQ.
+func AnthropicOauthViaVercel(v bool) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAnthropicOauthViaVercel, v))
+}
+
+// VercelAiGatewayAPIKey applies equality check predicate on the "vercel_ai_gateway_api_key" field. It's identical to VercelAiGatewayAPIKeyEQ.
+func VercelAiGatewayAPIKey(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldVercelAiGatewayAPIKey, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldCreatedAt, v))
@@ -1553,6 +1563,91 @@ func DefaultMappedModelEqualFold(v string) predicate.Group {
 // DefaultMappedModelContainsFold applies the ContainsFold predicate on the "default_mapped_model" field.
 func DefaultMappedModelContainsFold(v string) predicate.Group {
 	return predicate.Group(sql.FieldContainsFold(FieldDefaultMappedModel, v))
+}
+
+// AnthropicOauthViaVercelEQ applies the EQ predicate on the "anthropic_oauth_via_vercel" field.
+func AnthropicOauthViaVercelEQ(v bool) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldAnthropicOauthViaVercel, v))
+}
+
+// AnthropicOauthViaVercelNEQ applies the NEQ predicate on the "anthropic_oauth_via_vercel" field.
+func AnthropicOauthViaVercelNEQ(v bool) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldAnthropicOauthViaVercel, v))
+}
+
+// VercelAiGatewayAPIKeyEQ applies the EQ predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyNEQ applies the NEQ predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyNEQ(v string) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyIn applies the In predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldVercelAiGatewayAPIKey, vs...))
+}
+
+// VercelAiGatewayAPIKeyNotIn applies the NotIn predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyNotIn(vs ...string) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldVercelAiGatewayAPIKey, vs...))
+}
+
+// VercelAiGatewayAPIKeyGT applies the GT predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyGT(v string) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyGTE applies the GTE predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyGTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyLT applies the LT predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyLT(v string) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyLTE applies the LTE predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyLTE(v string) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyContains applies the Contains predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyContains(v string) predicate.Group {
+	return predicate.Group(sql.FieldContains(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyHasPrefix applies the HasPrefix predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyHasPrefix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasPrefix(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyHasSuffix applies the HasSuffix predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyHasSuffix(v string) predicate.Group {
+	return predicate.Group(sql.FieldHasSuffix(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyIsNil applies the IsNil predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyIsNil() predicate.Group {
+	return predicate.Group(sql.FieldIsNull(FieldVercelAiGatewayAPIKey))
+}
+
+// VercelAiGatewayAPIKeyNotNil applies the NotNil predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyNotNil() predicate.Group {
+	return predicate.Group(sql.FieldNotNull(FieldVercelAiGatewayAPIKey))
+}
+
+// VercelAiGatewayAPIKeyEqualFold applies the EqualFold predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyEqualFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldEqualFold(FieldVercelAiGatewayAPIKey, v))
+}
+
+// VercelAiGatewayAPIKeyContainsFold applies the ContainsFold predicate on the "vercel_ai_gateway_api_key" field.
+func VercelAiGatewayAPIKeyContainsFold(v string) predicate.Group {
+	return predicate.Group(sql.FieldContainsFold(FieldVercelAiGatewayAPIKey, v))
 }
 
 // HasAPIKeys applies the HasEdge predicate on the "api_keys" edge.

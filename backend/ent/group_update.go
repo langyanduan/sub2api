@@ -653,6 +653,40 @@ func (_u *GroupUpdate) SetNillableDefaultMappedModel(v *string) *GroupUpdate {
 	return _u
 }
 
+// SetAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field.
+func (_u *GroupUpdate) SetAnthropicOauthViaVercel(v bool) *GroupUpdate {
+	_u.mutation.SetAnthropicOauthViaVercel(v)
+	return _u
+}
+
+// SetNillableAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableAnthropicOauthViaVercel(v *bool) *GroupUpdate {
+	if v != nil {
+		_u.SetAnthropicOauthViaVercel(*v)
+	}
+	return _u
+}
+
+// SetVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field.
+func (_u *GroupUpdate) SetVercelAiGatewayAPIKey(v string) *GroupUpdate {
+	_u.mutation.SetVercelAiGatewayAPIKey(v)
+	return _u
+}
+
+// SetNillableVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableVercelAiGatewayAPIKey(v *string) *GroupUpdate {
+	if v != nil {
+		_u.SetVercelAiGatewayAPIKey(*v)
+	}
+	return _u
+}
+
+// ClearVercelAiGatewayAPIKey clears the value of the "vercel_ai_gateway_api_key" field.
+func (_u *GroupUpdate) ClearVercelAiGatewayAPIKey() *GroupUpdate {
+	_u.mutation.ClearVercelAiGatewayAPIKey()
+	return _u
+}
+
 // AddAPIKeyIDs adds the "api_keys" edge to the APIKey entity by IDs.
 func (_u *GroupUpdate) AddAPIKeyIDs(ids ...int64) *GroupUpdate {
 	_u.mutation.AddAPIKeyIDs(ids...)
@@ -1148,6 +1182,15 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.DefaultMappedModel(); ok {
 		_spec.SetField(group.FieldDefaultMappedModel, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AnthropicOauthViaVercel(); ok {
+		_spec.SetField(group.FieldAnthropicOauthViaVercel, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.VercelAiGatewayAPIKey(); ok {
+		_spec.SetField(group.FieldVercelAiGatewayAPIKey, field.TypeString, value)
+	}
+	if _u.mutation.VercelAiGatewayAPIKeyCleared() {
+		_spec.ClearField(group.FieldVercelAiGatewayAPIKey, field.TypeString)
 	}
 	if _u.mutation.APIKeysCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2081,6 +2124,40 @@ func (_u *GroupUpdateOne) SetNillableDefaultMappedModel(v *string) *GroupUpdateO
 	return _u
 }
 
+// SetAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field.
+func (_u *GroupUpdateOne) SetAnthropicOauthViaVercel(v bool) *GroupUpdateOne {
+	_u.mutation.SetAnthropicOauthViaVercel(v)
+	return _u
+}
+
+// SetNillableAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableAnthropicOauthViaVercel(v *bool) *GroupUpdateOne {
+	if v != nil {
+		_u.SetAnthropicOauthViaVercel(*v)
+	}
+	return _u
+}
+
+// SetVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field.
+func (_u *GroupUpdateOne) SetVercelAiGatewayAPIKey(v string) *GroupUpdateOne {
+	_u.mutation.SetVercelAiGatewayAPIKey(v)
+	return _u
+}
+
+// SetNillableVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableVercelAiGatewayAPIKey(v *string) *GroupUpdateOne {
+	if v != nil {
+		_u.SetVercelAiGatewayAPIKey(*v)
+	}
+	return _u
+}
+
+// ClearVercelAiGatewayAPIKey clears the value of the "vercel_ai_gateway_api_key" field.
+func (_u *GroupUpdateOne) ClearVercelAiGatewayAPIKey() *GroupUpdateOne {
+	_u.mutation.ClearVercelAiGatewayAPIKey()
+	return _u
+}
+
 // AddAPIKeyIDs adds the "api_keys" edge to the APIKey entity by IDs.
 func (_u *GroupUpdateOne) AddAPIKeyIDs(ids ...int64) *GroupUpdateOne {
 	_u.mutation.AddAPIKeyIDs(ids...)
@@ -2606,6 +2683,15 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 	}
 	if value, ok := _u.mutation.DefaultMappedModel(); ok {
 		_spec.SetField(group.FieldDefaultMappedModel, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AnthropicOauthViaVercel(); ok {
+		_spec.SetField(group.FieldAnthropicOauthViaVercel, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.VercelAiGatewayAPIKey(); ok {
+		_spec.SetField(group.FieldVercelAiGatewayAPIKey, field.TypeString, value)
+	}
+	if _u.mutation.VercelAiGatewayAPIKeyCleared() {
+		_spec.ClearField(group.FieldVercelAiGatewayAPIKey, field.TypeString)
 	}
 	if _u.mutation.APIKeysCleared() {
 		edge := &sqlgraph.EdgeSpec{

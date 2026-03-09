@@ -631,9 +631,18 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 
 			// 转发请求 - 根据账号平台分流
 			var result *service.ForwardResult
+			if err := h.applyAnthropicOAuthVercelRoute(c, currentAPIKey, account); err != nil {
+				reqLog.Error("gateway.apply_anthropic_oauth_vercel_route_failed",
+					zap.Int64("account_id", account.ID),
+					zap.Error(err),
+				)
+				h.handleStreamingAwareError(c, http.StatusInternalServerError, "api_error", pkgerrors.Message(err), streamStarted)
+				return
+			}
 			requestCtx := c.Request.Context()
 			if fs.SwitchCount > 0 {
 				requestCtx = service.WithAccountSwitchCount(requestCtx, fs.SwitchCount, h.metadataBridgeEnabled())
+				c.Request = c.Request.WithContext(requestCtx)
 			}
 			if account.Platform == service.PlatformAntigravity && account.Type != service.AccountTypeAPIKey {
 				result, err = h.antigravityGatewayService.Forward(requestCtx, c, account, body, hasBoundSession)
@@ -841,6 +850,56 @@ func cloneAPIKeyWithGroup(apiKey *service.APIKey, group *service.Group) *service
 	cloned.GroupID = &groupID
 	cloned.Group = group
 	return &cloned
+}
+
+func (h *GatewayHandler) applyAnthropicOAuthVercelRoute(c *gin.Context, apiKey *service.APIKey, account *service.Account) error {
+	if c == nil || c.Request == nil {
+		return nil
+	}
+
+	requestCtx := service.WithAnthropicOAuthVercelRoute(c.Request.Context(), nil)
+	if apiKey == nil || apiKey.Group == nil || account == nil {
+		c.Request = c.Request.WithContext(requestCtx)
+		return nil
+	}
+	if !apiKey.Group.AnthropicOAuthViaVercel || !account.IsAnthropicOAuthOrSetupToken() {
+		c.Request = c.Request.WithContext(requestCtx)
+		return nil
+	}
+
+	resolvedKey := strings.TrimSpace(apiKey.Group.VercelAIGatewayAPIKey)
+	keySource := "group"
+	if resolvedKey == "" {
+		if h.settingService == nil {
+			return pkgerrors.InternalServer(
+				"VERCEL_AI_GATEWAY_API_KEY_NOT_CONFIGURED",
+				"vercel ai gateway api key is not configured",
+			)
+		}
+		globalKey, err := h.settingService.GetVercelAIGatewayAPIKey(requestCtx)
+		if err != nil {
+			return pkgerrors.InternalServer(
+				"VERCEL_AI_GATEWAY_API_KEY_RESOLVE_FAILED",
+				"failed to resolve vercel ai gateway api key",
+			).WithCause(err)
+		}
+		resolvedKey = strings.TrimSpace(globalKey)
+		keySource = "global"
+	}
+	if resolvedKey == "" {
+		return pkgerrors.InternalServer(
+			"VERCEL_AI_GATEWAY_API_KEY_MISSING",
+			"vercel ai gateway api key is required when anthropic oauth via vercel is enabled",
+		)
+	}
+
+	requestCtx = service.WithAnthropicOAuthVercelRoute(requestCtx, &service.AnthropicOAuthVercelRoute{
+		Enabled:      true,
+		APIKey:       resolvedKey,
+		APIKeySource: keySource,
+	})
+	c.Request = c.Request.WithContext(requestCtx)
+	return nil
 }
 
 // Usage handles getting account balance and usage statistics for CC Switch integration
@@ -1369,6 +1428,14 @@ func (h *GatewayHandler) CountTokens(c *gin.Context) {
 		return
 	}
 	setOpsSelectedAccount(c, account.ID, account.Platform)
+	if err := h.applyAnthropicOAuthVercelRoute(c, apiKey, account); err != nil {
+		reqLog.Error("gateway.count_tokens_apply_anthropic_oauth_vercel_route_failed",
+			zap.Int64("account_id", account.ID),
+			zap.Error(err),
+		)
+		h.errorResponse(c, http.StatusInternalServerError, "api_error", pkgerrors.Message(err))
+		return
+	}
 
 	// 转发请求（不记录使用量）
 	if err := h.gatewayService.ForwardCountTokens(c.Request.Context(), c, account, parsedReq); err != nil {

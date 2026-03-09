@@ -452,6 +452,34 @@ func (_c *GroupCreate) SetNillableDefaultMappedModel(v *string) *GroupCreate {
 	return _c
 }
 
+// SetAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field.
+func (_c *GroupCreate) SetAnthropicOauthViaVercel(v bool) *GroupCreate {
+	_c.mutation.SetAnthropicOauthViaVercel(v)
+	return _c
+}
+
+// SetNillableAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableAnthropicOauthViaVercel(v *bool) *GroupCreate {
+	if v != nil {
+		_c.SetAnthropicOauthViaVercel(*v)
+	}
+	return _c
+}
+
+// SetVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field.
+func (_c *GroupCreate) SetVercelAiGatewayAPIKey(v string) *GroupCreate {
+	_c.mutation.SetVercelAiGatewayAPIKey(v)
+	return _c
+}
+
+// SetNillableVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableVercelAiGatewayAPIKey(v *string) *GroupCreate {
+	if v != nil {
+		_c.SetVercelAiGatewayAPIKey(*v)
+	}
+	return _c
+}
+
 // AddAPIKeyIDs adds the "api_keys" edge to the APIKey entity by IDs.
 func (_c *GroupCreate) AddAPIKeyIDs(ids ...int64) *GroupCreate {
 	_c.mutation.AddAPIKeyIDs(ids...)
@@ -649,6 +677,10 @@ func (_c *GroupCreate) defaults() error {
 		v := group.DefaultDefaultMappedModel
 		_c.mutation.SetDefaultMappedModel(v)
 	}
+	if _, ok := _c.mutation.AnthropicOauthViaVercel(); !ok {
+		v := group.DefaultAnthropicOauthViaVercel
+		_c.mutation.SetAnthropicOauthViaVercel(v)
+	}
 	return nil
 }
 
@@ -729,6 +761,9 @@ func (_c *GroupCreate) check() error {
 		if err := group.DefaultMappedModelValidator(v); err != nil {
 			return &ValidationError{Name: "default_mapped_model", err: fmt.Errorf(`ent: validator failed for field "Group.default_mapped_model": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.AnthropicOauthViaVercel(); !ok {
+		return &ValidationError{Name: "anthropic_oauth_via_vercel", err: errors.New(`ent: missing required field "Group.anthropic_oauth_via_vercel"`)}
 	}
 	return nil
 }
@@ -884,6 +919,14 @@ func (_c *GroupCreate) createSpec() (*Group, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DefaultMappedModel(); ok {
 		_spec.SetField(group.FieldDefaultMappedModel, field.TypeString, value)
 		_node.DefaultMappedModel = value
+	}
+	if value, ok := _c.mutation.AnthropicOauthViaVercel(); ok {
+		_spec.SetField(group.FieldAnthropicOauthViaVercel, field.TypeBool, value)
+		_node.AnthropicOauthViaVercel = value
+	}
+	if value, ok := _c.mutation.VercelAiGatewayAPIKey(); ok {
+		_spec.SetField(group.FieldVercelAiGatewayAPIKey, field.TypeString, value)
+		_node.VercelAiGatewayAPIKey = &value
 	}
 	if nodes := _c.mutation.APIKeysIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -1599,6 +1642,36 @@ func (u *GroupUpsert) UpdateDefaultMappedModel() *GroupUpsert {
 	return u
 }
 
+// SetAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field.
+func (u *GroupUpsert) SetAnthropicOauthViaVercel(v bool) *GroupUpsert {
+	u.Set(group.FieldAnthropicOauthViaVercel, v)
+	return u
+}
+
+// UpdateAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateAnthropicOauthViaVercel() *GroupUpsert {
+	u.SetExcluded(group.FieldAnthropicOauthViaVercel)
+	return u
+}
+
+// SetVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field.
+func (u *GroupUpsert) SetVercelAiGatewayAPIKey(v string) *GroupUpsert {
+	u.Set(group.FieldVercelAiGatewayAPIKey, v)
+	return u
+}
+
+// UpdateVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateVercelAiGatewayAPIKey() *GroupUpsert {
+	u.SetExcluded(group.FieldVercelAiGatewayAPIKey)
+	return u
+}
+
+// ClearVercelAiGatewayAPIKey clears the value of the "vercel_ai_gateway_api_key" field.
+func (u *GroupUpsert) ClearVercelAiGatewayAPIKey() *GroupUpsert {
+	u.SetNull(group.FieldVercelAiGatewayAPIKey)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -2292,6 +2365,41 @@ func (u *GroupUpsertOne) SetDefaultMappedModel(v string) *GroupUpsertOne {
 func (u *GroupUpsertOne) UpdateDefaultMappedModel() *GroupUpsertOne {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateDefaultMappedModel()
+	})
+}
+
+// SetAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field.
+func (u *GroupUpsertOne) SetAnthropicOauthViaVercel(v bool) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAnthropicOauthViaVercel(v)
+	})
+}
+
+// UpdateAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateAnthropicOauthViaVercel() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAnthropicOauthViaVercel()
+	})
+}
+
+// SetVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field.
+func (u *GroupUpsertOne) SetVercelAiGatewayAPIKey(v string) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetVercelAiGatewayAPIKey(v)
+	})
+}
+
+// UpdateVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateVercelAiGatewayAPIKey() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateVercelAiGatewayAPIKey()
+	})
+}
+
+// ClearVercelAiGatewayAPIKey clears the value of the "vercel_ai_gateway_api_key" field.
+func (u *GroupUpsertOne) ClearVercelAiGatewayAPIKey() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.ClearVercelAiGatewayAPIKey()
 	})
 }
 
@@ -3154,6 +3262,41 @@ func (u *GroupUpsertBulk) SetDefaultMappedModel(v string) *GroupUpsertBulk {
 func (u *GroupUpsertBulk) UpdateDefaultMappedModel() *GroupUpsertBulk {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateDefaultMappedModel()
+	})
+}
+
+// SetAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field.
+func (u *GroupUpsertBulk) SetAnthropicOauthViaVercel(v bool) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetAnthropicOauthViaVercel(v)
+	})
+}
+
+// UpdateAnthropicOauthViaVercel sets the "anthropic_oauth_via_vercel" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateAnthropicOauthViaVercel() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateAnthropicOauthViaVercel()
+	})
+}
+
+// SetVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field.
+func (u *GroupUpsertBulk) SetVercelAiGatewayAPIKey(v string) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetVercelAiGatewayAPIKey(v)
+	})
+}
+
+// UpdateVercelAiGatewayAPIKey sets the "vercel_ai_gateway_api_key" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateVercelAiGatewayAPIKey() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateVercelAiGatewayAPIKey()
+	})
+}
+
+// ClearVercelAiGatewayAPIKey clears the value of the "vercel_ai_gateway_api_key" field.
+func (u *GroupUpsertBulk) ClearVercelAiGatewayAPIKey() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.ClearVercelAiGatewayAPIKey()
 	})
 }
 

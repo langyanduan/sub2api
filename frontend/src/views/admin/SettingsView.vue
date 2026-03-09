@@ -942,6 +942,21 @@
                 <span class="toggle-slider"></span>
               </label>
             </div>
+
+            <div class="mt-6 border-t border-gray-100 pt-4 dark:border-dark-700">
+              <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                {{ t('admin.settings.scheduling.vercelAiGatewayApiKey') }}
+              </label>
+              <input
+                v-model="form.vercel_ai_gateway_api_key"
+                type="password"
+                class="input font-mono text-sm"
+                :placeholder="t('admin.settings.scheduling.vercelAiGatewayApiKeyPlaceholder')"
+              />
+              <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.settings.scheduling.vercelAiGatewayApiKeyHint') }}
+              </p>
+            </div>
           </div>
         </div>
         </div><!-- /Tab: Gateway — Claude Code, Scheduling -->
@@ -1703,7 +1718,8 @@ const form = reactive<SettingsForm>({
   // Claude Code version check
   min_claude_code_version: '',
   // 分组隔离
-  allow_ungrouped_key_scheduling: false
+  allow_ungrouped_key_scheduling: false,
+  vercel_ai_gateway_api_key: ''
 })
 
 const defaultSubscriptionGroupOptions = computed<DefaultSubscriptionGroupOption[]>(() =>
@@ -1964,7 +1980,8 @@ async function saveSettings() {
       enable_identity_patch: form.enable_identity_patch,
       identity_patch_prompt: form.identity_patch_prompt,
       min_claude_code_version: form.min_claude_code_version,
-      allow_ungrouped_key_scheduling: form.allow_ungrouped_key_scheduling
+      allow_ungrouped_key_scheduling: form.allow_ungrouped_key_scheduling,
+      vercel_ai_gateway_api_key: form.vercel_ai_gateway_api_key
     }
     const updated = await adminAPI.settings.updateSettings(payload)
     Object.assign(form, updated)

@@ -391,6 +391,8 @@ export interface Group {
   fallback_group_id_on_invalid_request: number | null
   // OpenAI Messages 调度开关（用户侧需要此字段判断是否展示 Claude Code 教程）
   allow_messages_dispatch?: boolean
+  anthropic_oauth_via_vercel?: boolean
+  vercel_ai_gateway_api_key?: string
   created_at: string
   updated_at: string
 }
@@ -495,6 +497,8 @@ export interface CreateGroupRequest {
   claude_code_only?: boolean
   fallback_group_id?: number | null
   fallback_group_id_on_invalid_request?: number | null
+  anthropic_oauth_via_vercel?: boolean
+  vercel_ai_gateway_api_key?: string
   mcp_xml_inject?: boolean
   supported_model_scopes?: string[]
   // 从指定分组复制账号
@@ -523,6 +527,8 @@ export interface UpdateGroupRequest {
   claude_code_only?: boolean
   fallback_group_id?: number | null
   fallback_group_id_on_invalid_request?: number | null
+  anthropic_oauth_via_vercel?: boolean
+  vercel_ai_gateway_api_key?: string
   mcp_xml_inject?: boolean
   supported_model_scopes?: string[]
   copy_accounts_from_group_ids?: number[]

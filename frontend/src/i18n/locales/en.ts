@@ -1454,6 +1454,15 @@ export default {
         fallbackHint: 'Non-Claude Code requests will use this group. Leave empty to reject directly.',
         noFallback: 'No Fallback (Reject)'
       },
+      vercelGateway: {
+        title: 'Anthropic OAuth via Vercel',
+        enabled: 'Route via Vercel',
+        disabled: 'Direct Anthropic',
+        hint: 'Only affects Anthropic OAuth accounts in this group. If group API key is empty, the global API key is used.',
+        apiKey: 'Group Vercel AI Gateway API Key',
+        apiKeyPlaceholder: 'Leave empty to use global key',
+        apiKeyHint: 'Optional group override. When set, requests in this group use this key instead of the global key.'
+      },
       openaiMessages: {
         title: 'OpenAI Messages Dispatch',
         allowDispatch: 'Allow /v1/messages dispatch',
@@ -3800,7 +3809,10 @@ export default {
         title: 'Gateway Scheduling Settings',
         description: 'Control API Key scheduling behavior',
         allowUngroupedKey: 'Allow Ungrouped Key Scheduling',
-        allowUngroupedKeyHint: 'When disabled, API Keys not assigned to any group cannot make requests (403 Forbidden). Keep disabled to ensure all Keys belong to a specific group.'
+        allowUngroupedKeyHint: 'When disabled, API Keys not assigned to any group cannot make requests (403 Forbidden). Keep disabled to ensure all Keys belong to a specific group.',
+        vercelAiGatewayApiKey: 'Global Vercel AI Gateway API Key',
+        vercelAiGatewayApiKeyPlaceholder: 'Used when a group does not provide its own key',
+        vercelAiGatewayApiKeyHint: 'Fallback key for groups that enable Anthropic OAuth via Vercel without configuring a group-specific key.'
       },
       site: {
         title: 'Site Settings',

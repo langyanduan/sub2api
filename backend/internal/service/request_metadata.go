@@ -18,6 +18,13 @@ type RequestMetadata struct {
 	PrefetchedStickyGroupID    *int64
 	SingleAccountRetry         *bool
 	AccountSwitchCount         *int
+	AnthropicOAuthVercelRoute  *AnthropicOAuthVercelRoute
+}
+
+type AnthropicOAuthVercelRoute struct {
+	Enabled      bool
+	APIKey       string
+	APIKeySource string
 }
 
 var (
@@ -114,6 +121,17 @@ func WithAccountSwitchCount(ctx context.Context, value int, bridgeOldKeys bool) 
 	}, func(base context.Context) context.Context {
 		return context.WithValue(base, ctxkey.AccountSwitchCount, value)
 	})
+}
+
+func WithAnthropicOAuthVercelRoute(ctx context.Context, route *AnthropicOAuthVercelRoute) context.Context {
+	return updateRequestMetadata(ctx, false, func(md *RequestMetadata) {
+		if route == nil {
+			md.AnthropicOAuthVercelRoute = nil
+			return
+		}
+		cloned := *route
+		md.AnthropicOAuthVercelRoute = &cloned
+	}, nil)
 }
 
 func IsMaxTokensOneHaikuRequestFromContext(ctx context.Context) (bool, bool) {
@@ -213,4 +231,12 @@ func AccountSwitchCountFromContext(ctx context.Context) (int, bool) {
 		return int(t), true
 	}
 	return 0, false
+}
+
+func AnthropicOAuthVercelRouteFromContext(ctx context.Context) (*AnthropicOAuthVercelRoute, bool) {
+	if md := metadataFromContext(ctx); md != nil && md.AnthropicOAuthVercelRoute != nil {
+		cloned := *md.AnthropicOAuthVercelRoute
+		return &cloned, true
+	}
+	return nil, false
 }

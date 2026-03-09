@@ -61,6 +61,10 @@ type Group struct {
 	AllowMessagesDispatch bool
 	DefaultMappedModel    string
 
+	// Anthropic OAuth via Vercel 配置（仅 anthropic oauth 账号使用）
+	AnthropicOAuthViaVercel bool
+	VercelAIGatewayAPIKey   string
+
 	CreatedAt time.Time
 	UpdatedAt time.Time
 

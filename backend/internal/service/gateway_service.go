@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	mathrand "math/rand"
 	"net/http"
+	"net/url"
 	"os"
 	"regexp"
 	"sort"
@@ -38,10 +39,13 @@ import (
 )
 
 const (
-	claudeAPIURL            = "https://api.anthropic.com/v1/messages?beta=true"
-	claudeAPICountTokensURL = "https://api.anthropic.com/v1/messages/count_tokens?beta=true"
-	stickySessionTTL        = time.Hour // 粘性会话TTL
-	defaultMaxLineSize      = 500 * 1024 * 1024
+	claudeAPIURL                = "https://api.anthropic.com/v1/messages?beta=true"
+	claudeAPICountTokensURL     = "https://api.anthropic.com/v1/messages/count_tokens?beta=true"
+	claudeVercelMessagesURL     = "https://ai-gateway.vercel.sh/v1/messages"
+	claudeVercelCountTokensURL  = "https://ai-gateway.vercel.sh/v1/messages/count_tokens"
+	vercelAIGatewayAPIKeyHeader = "x-ai-gateway-api-key"
+	stickySessionTTL            = time.Hour // 粘性会话TTL
+	defaultMaxLineSize          = 500 * 1024 * 1024
 	// Canonical Claude Code banner. Keep it EXACT (no trailing whitespace/newlines)
 	// to match real Claude CLI traffic as closely as possible. When we need a visual
 	// separator between system blocks, we add "\n\n" at concatenation time.
@@ -4896,6 +4900,44 @@ func extractAnthropicSSEDataLine(line string) (string, bool) {
 	return line[start:], true
 }
 
+func anthropicOAuthVercelRouteForRequest(ctx context.Context, account *Account, tokenType string) (*AnthropicOAuthVercelRoute, bool) {
+	if tokenType != "oauth" || account == nil || !account.IsAnthropicOAuthOrSetupToken() {
+		return nil, false
+	}
+	route, ok := AnthropicOAuthVercelRouteFromContext(ctx)
+	if !ok || route == nil || !route.Enabled {
+		return nil, false
+	}
+	if strings.TrimSpace(route.APIKey) == "" {
+		return nil, false
+	}
+	return route, true
+}
+
+func logAnthropicOAuthRouteDecision(account *Account, route *AnthropicOAuthVercelRoute, targetURL string) {
+	upstreamHost := ""
+	if parsedURL, err := url.Parse(targetURL); err == nil {
+		upstreamHost = parsedURL.Host
+	}
+	viaVercel := route != nil && route.Enabled
+	apiKeySource := ""
+	if route != nil {
+		apiKeySource = strings.TrimSpace(route.APIKeySource)
+	}
+	accountID := int64(0)
+	if account != nil {
+		accountID = account.ID
+	}
+	logger.LegacyPrintf(
+		"service.gateway",
+		"[AnthropicOAuthRoute] account=%d via_vercel=%t vercel_api_key_source=%s upstream_host=%s",
+		accountID,
+		viaVercel,
+		apiKeySource,
+		upstreamHost,
+	)
+}
+
 func (s *GatewayService) parseSSEUsagePassthrough(data string, usage *ClaudeUsage) {
 	if usage == nil || data == "" || data == "[DONE]" {
 		return
@@ -5057,7 +5099,10 @@ func writeAnthropicPassthroughResponseHeaders(dst http.Header, src http.Header, 
 func (s *GatewayService) buildUpstreamRequest(ctx context.Context, c *gin.Context, account *Account, body []byte, token, tokenType, modelID string, reqStream bool, mimicClaudeCode bool) (*http.Request, error) {
 	// 确定目标URL
 	targetURL := claudeAPIURL
-	if account.Type == AccountTypeAPIKey {
+	vercelRoute, useVercelRoute := anthropicOAuthVercelRouteForRequest(ctx, account, tokenType)
+	if useVercelRoute {
+		targetURL = claudeVercelMessagesURL
+	} else if account.Type == AccountTypeAPIKey {
 		baseURL := account.GetBaseURL()
 		if baseURL != "" {
 			validatedURL, err := s.validateUpstreamBaseURL(baseURL)
@@ -5106,6 +5151,7 @@ func (s *GatewayService) buildUpstreamRequest(ctx context.Context, c *gin.Contex
 	} else {
 		req.Header.Set("x-api-key", token)
 	}
+	req.Header.Del(vercelAIGatewayAPIKeyHeader)
 
 	// 白名单透传headers
 	for key, values := range clientHeaders {
@@ -5131,6 +5177,9 @@ func (s *GatewayService) buildUpstreamRequest(ctx context.Context, c *gin.Contex
 	}
 	if tokenType == "oauth" {
 		applyClaudeOAuthHeaderDefaults(req, reqStream)
+		if useVercelRoute {
+			req.Header.Set(vercelAIGatewayAPIKeyHeader, "Bearer "+strings.TrimSpace(vercelRoute.APIKey))
+		}
 	}
 
 	// 处理 anthropic-beta header（OAuth 账号需要包含 oauth beta）
@@ -5168,6 +5217,9 @@ func (s *GatewayService) buildUpstreamRequest(ctx context.Context, c *gin.Contex
 	}
 	if s.debugClaudeMimicEnabled() {
 		logClaudeMimicDebug(req, body, account, tokenType, mimicClaudeCode)
+	}
+	if tokenType == "oauth" {
+		logAnthropicOAuthRouteDecision(account, vercelRoute, targetURL)
 	}
 
 	return req, nil
@@ -7240,7 +7292,10 @@ func (s *GatewayService) buildCountTokensRequestAnthropicAPIKeyPassthrough(
 func (s *GatewayService) buildCountTokensRequest(ctx context.Context, c *gin.Context, account *Account, body []byte, token, tokenType, modelID string, mimicClaudeCode bool) (*http.Request, error) {
 	// 确定目标 URL
 	targetURL := claudeAPICountTokensURL
-	if account.Type == AccountTypeAPIKey {
+	vercelRoute, useVercelRoute := anthropicOAuthVercelRouteForRequest(ctx, account, tokenType)
+	if useVercelRoute {
+		targetURL = claudeVercelCountTokensURL
+	} else if account.Type == AccountTypeAPIKey {
 		baseURL := account.GetBaseURL()
 		if baseURL != "" {
 			validatedURL, err := s.validateUpstreamBaseURL(baseURL)
@@ -7281,6 +7336,7 @@ func (s *GatewayService) buildCountTokensRequest(ctx context.Context, c *gin.Con
 	} else {
 		req.Header.Set("x-api-key", token)
 	}
+	req.Header.Del(vercelAIGatewayAPIKeyHeader)
 
 	// 白名单透传 headers
 	for key, values := range clientHeaders {
@@ -7309,6 +7365,9 @@ func (s *GatewayService) buildCountTokensRequest(ctx context.Context, c *gin.Con
 	}
 	if tokenType == "oauth" {
 		applyClaudeOAuthHeaderDefaults(req, false)
+		if useVercelRoute {
+			req.Header.Set(vercelAIGatewayAPIKeyHeader, "Bearer "+strings.TrimSpace(vercelRoute.APIKey))
+		}
 	}
 
 	// OAuth 账号：处理 anthropic-beta header
@@ -7346,6 +7405,9 @@ func (s *GatewayService) buildCountTokensRequest(ctx context.Context, c *gin.Con
 	}
 	if s.debugClaudeMimicEnabled() {
 		logClaudeMimicDebug(req, body, account, tokenType, mimicClaudeCode)
+	}
+	if tokenType == "oauth" {
+		logAnthropicOAuthRouteDecision(account, vercelRoute, targetURL)
 	}
 
 	return req, nil

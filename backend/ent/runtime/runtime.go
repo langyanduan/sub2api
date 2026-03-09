@@ -463,6 +463,10 @@ func init() {
 	group.DefaultDefaultMappedModel = groupDescDefaultMappedModel.Default.(string)
 	// group.DefaultMappedModelValidator is a validator for the "default_mapped_model" field. It is called by the builders before save.
 	group.DefaultMappedModelValidator = groupDescDefaultMappedModel.Validators[0].(func(string) error)
+	// groupDescAnthropicOauthViaVercel is the schema descriptor for anthropic_oauth_via_vercel field.
+	groupDescAnthropicOauthViaVercel := groupFields[29].Descriptor()
+	// group.DefaultAnthropicOauthViaVercel holds the default value on creation for the anthropic_oauth_via_vercel field.
+	group.DefaultAnthropicOauthViaVercel = groupDescAnthropicOauthViaVercel.Default.(bool)
 	idempotencyrecordMixin := schema.IdempotencyRecord{}.Mixin()
 	idempotencyrecordMixinFields0 := idempotencyrecordMixin[0].Fields()
 	_ = idempotencyrecordMixinFields0

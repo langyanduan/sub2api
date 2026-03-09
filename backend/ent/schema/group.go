@@ -157,6 +157,14 @@ func (Group) Fields() []ent.Field {
 			MaxLen(100).
 			Default("").
 			Comment("默认映射模型 ID，当账号级映射找不到时使用此值"),
+		field.Bool("anthropic_oauth_via_vercel").
+			Default(false).
+			Comment("是否将 Anthropic OAuth 请求通过 Vercel AI Gateway 转发"),
+		field.String("vercel_ai_gateway_api_key").
+			Optional().
+			Nillable().
+			SchemaType(map[string]string{dialect.Postgres: "text"}).
+			Comment("分组级 Vercel AI Gateway API Key，留空则回退全局配置"),
 	}
 }
 

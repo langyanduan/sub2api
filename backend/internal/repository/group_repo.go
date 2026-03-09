@@ -61,7 +61,12 @@ func (r *groupRepository) Create(ctx context.Context, groupIn *service.Group) er
 		SetMcpXMLInject(groupIn.MCPXMLInject).
 		SetSoraStorageQuotaBytes(groupIn.SoraStorageQuotaBytes).
 		SetAllowMessagesDispatch(groupIn.AllowMessagesDispatch).
-		SetDefaultMappedModel(groupIn.DefaultMappedModel)
+		SetDefaultMappedModel(groupIn.DefaultMappedModel).
+		SetAnthropicOauthViaVercel(groupIn.AnthropicOAuthViaVercel)
+
+	if strings.TrimSpace(groupIn.VercelAIGatewayAPIKey) != "" {
+		builder = builder.SetVercelAiGatewayAPIKey(strings.TrimSpace(groupIn.VercelAIGatewayAPIKey))
+	}
 
 	// 设置模型路由配置
 	if groupIn.ModelRouting != nil {
@@ -129,7 +134,8 @@ func (r *groupRepository) Update(ctx context.Context, groupIn *service.Group) er
 		SetMcpXMLInject(groupIn.MCPXMLInject).
 		SetSoraStorageQuotaBytes(groupIn.SoraStorageQuotaBytes).
 		SetAllowMessagesDispatch(groupIn.AllowMessagesDispatch).
-		SetDefaultMappedModel(groupIn.DefaultMappedModel)
+		SetDefaultMappedModel(groupIn.DefaultMappedModel).
+		SetAnthropicOauthViaVercel(groupIn.AnthropicOAuthViaVercel)
 
 	// 显式处理可空字段：nil 需要 clear，非 nil 需要 set。
 	if groupIn.DailyLimitUSD != nil {
@@ -185,6 +191,11 @@ func (r *groupRepository) Update(ctx context.Context, groupIn *service.Group) er
 
 	// 处理 SupportedModelScopes（始终设置，空数组表示不限制）
 	builder = builder.SetSupportedModelScopes(groupIn.SupportedModelScopes)
+	if strings.TrimSpace(groupIn.VercelAIGatewayAPIKey) != "" {
+		builder = builder.SetVercelAiGatewayAPIKey(strings.TrimSpace(groupIn.VercelAIGatewayAPIKey))
+	} else {
+		builder = builder.ClearVercelAiGatewayAPIKey()
+	}
 
 	updated, err := builder.Save(ctx)
 	if err != nil {

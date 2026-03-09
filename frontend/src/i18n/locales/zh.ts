@@ -1541,6 +1541,15 @@ export default {
         fallbackHint: '非 Claude Code 请求将使用此分组，留空则直接拒绝',
         noFallback: '不降级（直接拒绝）'
       },
+      vercelGateway: {
+        title: 'Anthropic OAuth via Vercel',
+        enabled: '经 Vercel 转发',
+        disabled: '直连 Anthropic',
+        hint: '仅影响此分组中的 Anthropic OAuth 账号。若分组 API Key 留空，则回退使用全局 API Key。',
+        apiKey: '分组 Vercel AI Gateway API Key',
+        apiKeyPlaceholder: '留空则使用全局 key',
+        apiKeyHint: '可选的分组覆盖项。配置后，此分组请求将优先使用这里的 key。'
+      },
       openaiMessages: {
         title: 'OpenAI Messages 调度配置',
         allowDispatch: '允许 /v1/messages 调度',
@@ -3972,7 +3981,10 @@ export default {
         title: '网关调度设置',
         description: '控制 API Key 的调度行为',
         allowUngroupedKey: '允许未分组 Key 调度',
-        allowUngroupedKeyHint: '关闭后，未分配到任何分组的 API Key 将无法发起请求（返回 403）。建议保持关闭以确保所有 Key 都归属明确的分组。'
+        allowUngroupedKeyHint: '关闭后，未分配到任何分组的 API Key 将无法发起请求（返回 403）。建议保持关闭以确保所有 Key 都归属明确的分组。',
+        vercelAiGatewayApiKey: '全局 Vercel AI Gateway API Key',
+        vercelAiGatewayApiKeyPlaceholder: '当分组未配置独立 key 时使用',
+        vercelAiGatewayApiKeyHint: '为开启 Anthropic OAuth via Vercel 的分组提供默认 key；分组未配置专属 key 时将回退使用这里的值。'
       },
       site: {
         title: '站点设置',

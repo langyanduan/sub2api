@@ -167,6 +167,8 @@ func (r *apiKeyRepository) GetByKeyForAuth(ctx context.Context, key string) (*se
 				group.FieldSupportedModelScopes,
 				group.FieldAllowMessagesDispatch,
 				group.FieldDefaultMappedModel,
+				group.FieldAnthropicOauthViaVercel,
+				group.FieldVercelAiGatewayAPIKey,
 			)
 		}).
 		Only(ctx)
@@ -623,6 +625,8 @@ func groupEntityToService(g *dbent.Group) *service.Group {
 		SortOrder:                       g.SortOrder,
 		AllowMessagesDispatch:           g.AllowMessagesDispatch,
 		DefaultMappedModel:              g.DefaultMappedModel,
+		AnthropicOAuthViaVercel:         g.AnthropicOauthViaVercel,
+		VercelAIGatewayAPIKey:           derefString(g.VercelAiGatewayAPIKey),
 		CreatedAt:                       g.CreatedAt,
 		UpdatedAt:                       g.UpdatedAt,
 	}

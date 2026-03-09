@@ -101,6 +101,9 @@ type Group struct {
 
 	// OpenAI Messages 调度开关（用户侧需要此字段判断是否展示 Claude Code 教程）
 	AllowMessagesDispatch bool `json:"allow_messages_dispatch"`
+	// Anthropic OAuth via Vercel（仅管理员配置使用）
+	AnthropicOAuthViaVercel bool   `json:"anthropic_oauth_via_vercel"`
+	VercelAIGatewayAPIKey   string `json:"vercel_ai_gateway_api_key"`
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`

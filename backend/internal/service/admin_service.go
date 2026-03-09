@@ -148,6 +148,9 @@ type CreateGroupInput struct {
 	// OpenAI Messages 调度配置（仅 openai 平台使用）
 	AllowMessagesDispatch bool
 	DefaultMappedModel    string
+	// Anthropic OAuth via Vercel（仅 anthropic 平台使用）
+	AnthropicOAuthViaVercel bool
+	VercelAIGatewayAPIKey   string
 	// 从指定分组复制账号（创建分组后在同一事务内绑定）
 	CopyAccountsFromGroupIDs []int64
 }
@@ -187,6 +190,9 @@ type UpdateGroupInput struct {
 	// OpenAI Messages 调度配置（仅 openai 平台使用）
 	AllowMessagesDispatch *bool
 	DefaultMappedModel    *string
+	// Anthropic OAuth via Vercel（仅 anthropic 平台使用）
+	AnthropicOAuthViaVercel *bool
+	VercelAIGatewayAPIKey   *string
 	// 从指定分组复制账号（同步操作：先清空当前分组的账号绑定，再绑定源分组的账号）
 	CopyAccountsFromGroupIDs []int64
 }
@@ -917,6 +923,8 @@ func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupIn
 		SoraStorageQuotaBytes:           input.SoraStorageQuotaBytes,
 		AllowMessagesDispatch:           input.AllowMessagesDispatch,
 		DefaultMappedModel:              input.DefaultMappedModel,
+		AnthropicOAuthViaVercel:         input.AnthropicOAuthViaVercel,
+		VercelAIGatewayAPIKey:           strings.TrimSpace(input.VercelAIGatewayAPIKey),
 	}
 	if err := s.groupRepo.Create(ctx, group); err != nil {
 		return nil, err
@@ -1081,6 +1089,12 @@ func (s *adminServiceImpl) UpdateGroup(ctx context.Context, id int64, input *Upd
 	}
 	if input.SoraStorageQuotaBytes != nil {
 		group.SoraStorageQuotaBytes = *input.SoraStorageQuotaBytes
+	}
+	if input.AnthropicOAuthViaVercel != nil {
+		group.AnthropicOAuthViaVercel = *input.AnthropicOAuthViaVercel
+	}
+	if input.VercelAIGatewayAPIKey != nil {
+		group.VercelAIGatewayAPIKey = strings.TrimSpace(*input.VercelAIGatewayAPIKey)
 	}
 
 	// Claude Code 客户端限制

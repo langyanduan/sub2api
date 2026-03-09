@@ -212,6 +212,9 @@ const (
 
 	// SettingKeyAllowUngroupedKeyScheduling 允许未分组 API Key 调度（默认 false：未分组 Key 返回 403）
 	SettingKeyAllowUngroupedKeyScheduling = "allow_ungrouped_key_scheduling"
+
+	// SettingKeyVercelAIGatewayAPIKey Anthropic OAuth via Vercel 的全局默认 API Key
+	SettingKeyVercelAIGatewayAPIKey = "vercel_ai_gateway_api_key"
 )
 
 // AdminAPIKeyPrefix is the prefix for admin API keys (distinct from user "sk-" keys).

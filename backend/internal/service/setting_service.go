@@ -50,11 +50,22 @@ type cachedMinVersion struct {
 	expiresAt int64  // unix nano
 }
 
+type cachedVercelAIGatewayAPIKey struct {
+	value     string
+	expiresAt int64
+}
+
 // minVersionCache 最低版本号进程内缓存
 var minVersionCache atomic.Value // *cachedMinVersion
 
 // minVersionSF 防止缓存过期时 thundering herd
 var minVersionSF singleflight.Group
+
+// vercelAIGatewayAPIKeyCache 全局 Vercel AI Gateway API Key 进程内缓存
+var vercelAIGatewayAPIKeyCache atomic.Value // *cachedVercelAIGatewayAPIKey
+
+// vercelAIGatewayAPIKeySF 防止缓存过期时 thundering herd
+var vercelAIGatewayAPIKeySF singleflight.Group
 
 // minVersionCacheTTL 缓存有效期
 const minVersionCacheTTL = 60 * time.Second
@@ -460,6 +471,7 @@ func (s *SettingService) UpdateSettings(ctx context.Context, settings *SystemSet
 
 	// 分组隔离
 	updates[SettingKeyAllowUngroupedKeyScheduling] = strconv.FormatBool(settings.AllowUngroupedKeyScheduling)
+	updates[SettingKeyVercelAIGatewayAPIKey] = strings.TrimSpace(settings.VercelAIGatewayAPIKey)
 
 	err = s.settingRepo.SetMultiple(ctx, updates)
 	if err == nil {
@@ -467,6 +479,11 @@ func (s *SettingService) UpdateSettings(ctx context.Context, settings *SystemSet
 		minVersionSF.Forget("min_version")
 		minVersionCache.Store(&cachedMinVersion{
 			value:     settings.MinClaudeCodeVersion,
+			expiresAt: time.Now().Add(minVersionCacheTTL).UnixNano(),
+		})
+		vercelAIGatewayAPIKeySF.Forget("vercel_ai_gateway_api_key")
+		vercelAIGatewayAPIKeyCache.Store(&cachedVercelAIGatewayAPIKey{
+			value:     strings.TrimSpace(settings.VercelAIGatewayAPIKey),
 			expiresAt: time.Now().Add(minVersionCacheTTL).UnixNano(),
 		})
 		if s.onUpdate != nil {
@@ -682,6 +699,7 @@ func (s *SettingService) InitializeDefaultSettings(ctx context.Context) error {
 
 		// 分组隔离（默认不允许未分组 Key 调度）
 		SettingKeyAllowUngroupedKeyScheduling: "false",
+		SettingKeyVercelAIGatewayAPIKey:       "",
 	}
 
 	return s.settingRepo.SetMultiple(ctx, defaults)
@@ -815,6 +833,7 @@ func (s *SettingService) parseSettings(settings map[string]string) *SystemSettin
 
 	// 分组隔离
 	result.AllowUngroupedKeyScheduling = settings[SettingKeyAllowUngroupedKeyScheduling] == "true"
+	result.VercelAIGatewayAPIKey = strings.TrimSpace(settings[SettingKeyVercelAIGatewayAPIKey])
 
 	return result
 }
@@ -1192,6 +1211,52 @@ func (s *SettingService) GetMinClaudeCodeVersion(ctx context.Context) string {
 		return ""
 	}
 	return ver
+}
+
+// GetVercelAIGatewayAPIKey 获取全局 Vercel AI Gateway API Key。
+// 使用进程内缓存降低网关热路径 DB 压力；查询失败时返回错误，由调用方决定是否失败。
+func (s *SettingService) GetVercelAIGatewayAPIKey(ctx context.Context) (string, error) {
+	if cached, ok := vercelAIGatewayAPIKeyCache.Load().(*cachedVercelAIGatewayAPIKey); ok {
+		if time.Now().UnixNano() < cached.expiresAt {
+			return cached.value, nil
+		}
+	}
+
+	result, err, _ := vercelAIGatewayAPIKeySF.Do("vercel_ai_gateway_api_key", func() (any, error) {
+		if cached, ok := vercelAIGatewayAPIKeyCache.Load().(*cachedVercelAIGatewayAPIKey); ok {
+			if time.Now().UnixNano() < cached.expiresAt {
+				return cached.value, nil
+			}
+		}
+
+		dbCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), minVersionDBTimeout)
+		defer cancel()
+
+		value, err := s.settingRepo.GetValue(dbCtx, SettingKeyVercelAIGatewayAPIKey)
+		if err != nil {
+			if errors.Is(err, ErrSettingNotFound) {
+				value = ""
+			} else {
+				return "", fmt.Errorf("get vercel ai gateway api key: %w", err)
+			}
+		}
+
+		trimmed := strings.TrimSpace(value)
+		vercelAIGatewayAPIKeyCache.Store(&cachedVercelAIGatewayAPIKey{
+			value:     trimmed,
+			expiresAt: time.Now().Add(minVersionCacheTTL).UnixNano(),
+		})
+		return trimmed, nil
+	})
+	if err != nil {
+		return "", err
+	}
+
+	key, ok := result.(string)
+	if !ok {
+		return "", fmt.Errorf("unexpected vercel ai gateway api key cache value type %T", result)
+	}
+	return key, nil
 }
 
 // GetRectifierSettings 获取请求整流器配置

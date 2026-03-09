@@ -708,6 +708,51 @@
           </div>
         </div>
 
+        <div v-if="createForm.platform === 'anthropic'" class="border-t pt-4">
+          <div class="mb-1.5 flex items-center gap-1">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              {{ t('admin.groups.vercelGateway.title') }}
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="createForm.anthropic_oauth_via_vercel = !createForm.anthropic_oauth_via_vercel"
+              :class="[
+                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                createForm.anthropic_oauth_via_vercel ? 'bg-primary-500' : 'bg-gray-300 dark:bg-dark-600'
+              ]"
+            >
+              <span
+                :class="[
+                  'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+                  createForm.anthropic_oauth_via_vercel ? 'translate-x-6' : 'translate-x-1'
+                ]"
+              />
+            </button>
+            <span class="text-sm text-gray-500 dark:text-gray-400">
+              {{
+                createForm.anthropic_oauth_via_vercel
+                  ? t('admin.groups.vercelGateway.enabled')
+                  : t('admin.groups.vercelGateway.disabled')
+              }}
+            </span>
+          </div>
+          <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            {{ t('admin.groups.vercelGateway.hint') }}
+          </p>
+          <div v-if="createForm.anthropic_oauth_via_vercel" class="mt-3">
+            <label class="input-label">{{ t('admin.groups.vercelGateway.apiKey') }}</label>
+            <input
+              v-model="createForm.vercel_ai_gateway_api_key"
+              type="password"
+              class="input font-mono text-sm"
+              :placeholder="t('admin.groups.vercelGateway.apiKeyPlaceholder')"
+            />
+            <p class="input-hint">{{ t('admin.groups.vercelGateway.apiKeyHint') }}</p>
+          </div>
+        </div>
+
         <!-- OpenAI Messages 调度配置（仅 openai 平台） -->
         <div v-if="createForm.platform === 'openai'" class="border-t border-gray-200 dark:border-dark-400 pt-4 mt-4">
           <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{{ t('admin.groups.openaiMessages.title') }}</h4>
@@ -1443,6 +1488,51 @@
           </div>
         </div>
 
+        <div v-if="editForm.platform === 'anthropic'" class="border-t pt-4">
+          <div class="mb-1.5 flex items-center gap-1">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              {{ t('admin.groups.vercelGateway.title') }}
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="editForm.anthropic_oauth_via_vercel = !editForm.anthropic_oauth_via_vercel"
+              :class="[
+                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                editForm.anthropic_oauth_via_vercel ? 'bg-primary-500' : 'bg-gray-300 dark:bg-dark-600'
+              ]"
+            >
+              <span
+                :class="[
+                  'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+                  editForm.anthropic_oauth_via_vercel ? 'translate-x-6' : 'translate-x-1'
+                ]"
+              />
+            </button>
+            <span class="text-sm text-gray-500 dark:text-gray-400">
+              {{
+                editForm.anthropic_oauth_via_vercel
+                  ? t('admin.groups.vercelGateway.enabled')
+                  : t('admin.groups.vercelGateway.disabled')
+              }}
+            </span>
+          </div>
+          <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            {{ t('admin.groups.vercelGateway.hint') }}
+          </p>
+          <div v-if="editForm.anthropic_oauth_via_vercel" class="mt-3">
+            <label class="input-label">{{ t('admin.groups.vercelGateway.apiKey') }}</label>
+            <input
+              v-model="editForm.vercel_ai_gateway_api_key"
+              type="password"
+              class="input font-mono text-sm"
+              :placeholder="t('admin.groups.vercelGateway.apiKeyPlaceholder')"
+            />
+            <p class="input-hint">{{ t('admin.groups.vercelGateway.apiKeyHint') }}</p>
+          </div>
+        </div>
+
         <!-- OpenAI Messages 调度配置（仅 openai 平台） -->
         <div v-if="editForm.platform === 'openai'" class="border-t border-gray-200 dark:border-dark-400 pt-4 mt-4">
           <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{{ t('admin.groups.openaiMessages.title') }}</h4>
@@ -1996,6 +2086,8 @@ const createForm = reactive({
   claude_code_only: false,
   fallback_group_id: null as number | null,
   fallback_group_id_on_invalid_request: null as number | null,
+  anthropic_oauth_via_vercel: false,
+  vercel_ai_gateway_api_key: '',
   // OpenAI Messages 调度配置（仅 openai 平台使用）
   allow_messages_dispatch: false,
   default_mapped_model: 'gpt-5.4',
@@ -2240,6 +2332,8 @@ const editForm = reactive({
   claude_code_only: false,
   fallback_group_id: null as number | null,
   fallback_group_id_on_invalid_request: null as number | null,
+  anthropic_oauth_via_vercel: false,
+  vercel_ai_gateway_api_key: '',
   // OpenAI Messages 调度配置（仅 openai 平台使用）
   allow_messages_dispatch: false,
   default_mapped_model: '',
@@ -2342,6 +2436,8 @@ const closeCreateModal = () => {
   createForm.claude_code_only = false
   createForm.fallback_group_id = null
   createForm.fallback_group_id_on_invalid_request = null
+  createForm.anthropic_oauth_via_vercel = false
+  createForm.vercel_ai_gateway_api_key = ''
   createForm.allow_messages_dispatch = false
   createForm.default_mapped_model = 'gpt-5.4'
   createForm.supported_model_scopes = ['claude', 'gemini_text', 'gemini_image']
@@ -2404,6 +2500,8 @@ const handleEdit = async (group: AdminGroup) => {
   editForm.claude_code_only = group.claude_code_only || false
   editForm.fallback_group_id = group.fallback_group_id
   editForm.fallback_group_id_on_invalid_request = group.fallback_group_id_on_invalid_request
+  editForm.anthropic_oauth_via_vercel = group.anthropic_oauth_via_vercel || false
+  editForm.vercel_ai_gateway_api_key = group.vercel_ai_gateway_api_key || ''
   editForm.allow_messages_dispatch = group.allow_messages_dispatch || false
   editForm.default_mapped_model = group.default_mapped_model || ''
   editForm.model_routing_enabled = group.model_routing_enabled || false
@@ -2495,6 +2593,10 @@ watch(
   (newVal) => {
     if (!['anthropic', 'antigravity'].includes(newVal)) {
       createForm.fallback_group_id_on_invalid_request = null
+    }
+    if (newVal !== 'anthropic') {
+      createForm.anthropic_oauth_via_vercel = false
+      createForm.vercel_ai_gateway_api_key = ''
     }
     if (newVal !== 'openai') {
       createForm.allow_messages_dispatch = false

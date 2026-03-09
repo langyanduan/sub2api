@@ -81,6 +81,9 @@ type SystemSettings struct {
 
 	// 分组隔离
 	AllowUngroupedKeyScheduling bool `json:"allow_ungrouped_key_scheduling"`
+
+	// Anthropic OAuth via Vercel
+	VercelAIGatewayAPIKey string `json:"vercel_ai_gateway_api_key"`
 }
 
 type DefaultSubscriptionSetting struct {
